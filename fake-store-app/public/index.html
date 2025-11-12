@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eCharts - Fake Store Categories</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.1/dist/echarts.min.js"></script>
+  </head>
+  <body>
+    <div id="main" style="width: 900px; height: 600px"></div>
+
+    <script type="text/javascript">
+      const myChart = echarts.init(document.getElementById("main"));
+
+      // Fetch from your own backend route
+      fetch("/api/products")
+        .then((res) => res.json())
+        .then((products) => {
+          const categoryCount = {};
+          products.forEach((product) => {
+            const cat = product.category;
+            categoryCount[cat] = (categoryCount[cat] || 0) + 1;
+          });
+
+          const categories = Object.keys(categoryCount);
+          const counts = Object.values(categoryCount);
+
+          const options = {
+            title: { text: "Number of Items per Category" },
+            tooltip: {},
+            xAxis: { type: "category", data: categories },
+            yAxis: { type: "value" },
+            series: [{ name: "# products", type: "bar", data: counts }],
+          };
+
+          myChart.setOption(options);
+        })
+        .catch((err) => console.error("Error fetching products:", err));
+    </script>
+  </body>
+</html>
